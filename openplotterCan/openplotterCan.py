@@ -17,7 +17,7 @@
 
 import wx, os, webbrowser, subprocess, socket, ujson, sys, time, serial, codecs
 import wx.richtext as rt
-from wx.lib.mixins.listctrl import CheckListCtrlMixin, ListCtrlAutoWidthMixin
+from wx.lib.mixins.listctrl import ListCtrlAutoWidthMixin
 from openplotterSettings import conf
 from openplotterSettings import language
 from openplotterSettings import platform
@@ -1118,10 +1118,10 @@ class MyFrame(wx.Frame):
 
 ################################################################################
 
-class CheckListCtrl(wx.ListCtrl, CheckListCtrlMixin, ListCtrlAutoWidthMixin):
+class CheckListCtrl(wx.ListCtrl, ListCtrlAutoWidthMixin):
 	def __init__(self, parent, width,height):
 		wx.ListCtrl.__init__(self, parent, -1, style=wx.LC_REPORT, size=(width, height))
-		CheckListCtrlMixin.__init__(self)
+		self.EnableCheckBoxes(True)
 		ListCtrlAutoWidthMixin.__init__(self)
 
 class openPGNs(wx.Dialog):
@@ -1229,7 +1229,7 @@ class openPGNs(wx.Dialog):
 		maxpgns = False
 		st=''
 		for ii in self.list_N2K_txt:
-			if self.list_N2K.IsChecked(counter):
+			if self.list_N2K.IsItemChecked(counter):
 				exist=0
 				for jj in self.PGN_list:
 					if ii[0]==str(jj):
@@ -1250,7 +1250,7 @@ class openPGNs(wx.Dialog):
 			for ii in self.list_N2K_txt:
 				exist=0
 				if ii[0]==str(jj):
-					if not self.list_N2K.IsChecked(counter):
+					if not self.list_N2K.IsItemChecked(counter):
 						exist=1
 					if exist==1:
 						st+=ii[0]+' '
