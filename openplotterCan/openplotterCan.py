@@ -1227,24 +1227,19 @@ class openPGNs(wx.Dialog):
 		msg = ''
 		counter = 0
 		maxpgns = False
-		st=''
+		pending = []
 		for ii in self.list_N2K_txt:
 			if self.list_N2K.IsChecked(counter):
 				exist=0
 				for jj in self.PGN_list:
 					if ii[0]==str(jj):
 						exist=1
-				if exist==0:
-					st+=ii[0]+' '
-					if len(self.PGN_list)<30:
-						self.sendTX_PGN(int(ii[0]),1)
-						self.PGN_list.append(ii[0])
-						time.sleep(0.2)
-					else: maxpgns = True
+				if exist==0 and ii[0] not in pending:
+					pending.append(ii[0])
 			counter+=1
-		new += st
 
-		st=''
+		# Free slots before adding replacements. Unlisted PGNs still count.
+		available = 30 - len(self.PGN_list)
 		for jj in self.PGN_list:
 			counter=0
 			for ii in self.list_N2K_txt:
@@ -1253,11 +1248,21 @@ class openPGNs(wx.Dialog):
 					if not self.list_N2K.IsChecked(counter):
 						exist=1
 					if exist==1:
-						st+=ii[0]+' '
+						close+=ii[0]+' '
 						self.sendTX_PGN(int(ii[0]),0)
+						available += 1
 						time.sleep(0.2)
+						break
 				counter+=1
-		close += st
+
+		for pgn in pending:
+			if available <= 0:
+				maxpgns = True
+				break
+			self.sendTX_PGN(int(pgn),1)
+			new += pgn+' '
+			available -= 1
+			time.sleep(0.2)
 
 		self.Send_Command(1, 0x01, 0)
 		if maxpgns: msg += _('You can not activate more than 30 PGNs\n\n')
